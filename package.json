@@ -1,0 +1,24 @@
+{
+  "name": "laqta",
+  "productName": "Laqta",
+  "version": "2.1.0",
+  "description": "Laqta motion editor",
+  "author": "Abderrahman Njeh",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.cjs",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "web": "node build/serve.mjs",
+    "build": "node build/pack.mjs",
+    "installer": "node build/installer.mjs",
+    "format": "prettier --write \"app/js/*.js\" \"app/css/app.css\" \"build/*.mjs\" main.cjs preload.cjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "45.8.3",
+    "prettier": "^3.10.3"
+  }
+}

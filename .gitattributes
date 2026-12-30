@@ -1,0 +1,12 @@
+# Les fichiers texte gardent des fins de ligne LF, même sous Windows.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.bmp binary
+*.woff2 binary
+
+# Code d'autres auteurs : gardé tel quel, et non compté dans les langages du dépôt.
+app/vendor/** -text linguist-vendored
+app/plugins/** -text linguist-vendored
+THIRD-PARTY.txt -text
