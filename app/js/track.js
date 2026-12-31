@@ -7,7 +7,7 @@ import { pickPoint } from './viewer.js';
 import { feed, working, framesOf, sized, compute } from './feed.js';
 import { mat3, gray, pyramid, corners, follow, followSafe, robust, planeRef, planeAlign, samp } from './cv.js';
 import { pathSegs } from './raster.js';
-import { T, words } from './text.js';
+import { T, tr, words } from './text.js';
 
 words({
   trackPick: 'Click a clear point in the video to follow',
@@ -597,7 +597,7 @@ export function placeAt(L, f, kind) {
     s = r2((far / sol.zoom) * 100),
     at = { position: c.map(r2), rx: rot[0], ry: rot[1], rotation: rot[2] };
   let N;
-  if (kind === 'text') N = newLayer('text', C, { d3: true, p: { ...at, scale: [s, s, s], text: 'Text' } });
+  if (kind === 'text') N = newLayer('text', C, { d3: true, p: { ...at, scale: [s, s, s], text: tr('Text') } });
   else if (kind === 'null') N = newLayer('null', C, { d3: true, name: T('trackN'), p: at });
   else if (kind === 'solid')
     N = newLayer('solid', C, {

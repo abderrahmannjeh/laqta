@@ -22,6 +22,7 @@ import { FX } from './effects.js';
 import { install } from './isf.js';
 import { KINDS as CUTS } from './trans.js';
 import { ACT } from './actor.js';
+import { tr } from './text.js';
 
 export const bus = emitter();
 /* Session state (not saved with the project). */
@@ -143,7 +144,7 @@ PIN.over = [
   n('ext', 'Extent', 80, { min: 1, max: 5000, unit: 'px' }),
 ];
 export const TXT = [
-  { k: 'text', l: 'Source text', t: 'str', d: () => 'New text' },
+  { k: 'text', l: 'Source text', t: 'str', d: () => tr('New text') },
   n('size', 'Font size', 120, { min: 1, max: 2000, unit: 'px' }),
   c('fill', 'Fill colour', [1, 1, 1, 1]),
   c('strokeC', 'Stroke colour', [0, 0, 0, 1]),
@@ -479,8 +480,8 @@ export const newComp = (o) => ({
   ...o,
 });
 export const newProject = (o) => {
-  const C = newComp({ name: 'Scene 1', ...o });
-  return { v: 1, name: 'Untitled project', comps: { [C.id]: C }, assets: {}, main: C.id, cur: C.id, deep: false };
+  const C = newComp({ name: tr('Scene 1'), ...o });
+  return { v: 1, name: tr('Untitled project'), comps: { [C.id]: C }, assets: {}, main: C.id, cur: C.id, deep: false };
 };
 
 export function newLayer(type, C, o = {}) {
@@ -650,6 +651,8 @@ export const nameOf = (L) =>
     : '') ||
   (L.src && (asset(L.src)?.name || S.P.comps[L.src]?.name)) ||
   typeName(L.type);
+/* What the lists show: names given by the program follow the chosen language, the person's own words stay as they are. */
+export const showName = (L) => (L.name || (L.type !== 'text' && !L.src) ? tr(nameOf(L)) : nameOf(L));
 export const visual = (L) =>
   L.type !== 'audio' && L.type !== 'trans' && L.type !== 'null' && L.type !== 'camera' && L.type !== 'light';
 export const placed = (L) => L.type !== 'audio' && L.type !== 'trans' && L.type !== 'camera' && L.type !== 'light'; // has an anchor, a scale and a box in the picture

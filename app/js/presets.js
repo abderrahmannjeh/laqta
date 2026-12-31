@@ -15,6 +15,7 @@ import {
 } from './model.js';
 import { uid, copy, EASES } from './util.js';
 import { FX } from './effects.js';
+import { T, tr, words } from './text.js';
 
 export const K = (t, v, e = 'ease') => ({ id: uid(), t, v, o: [...EASES[e][0]], i: [...EASES[e][1]] });
 /* Put keys on a property at composition times, keeping keys outside that span. */
@@ -787,12 +788,13 @@ const arch = (w, hh, cx, base) => {
 };
 
 /* The opening project: a camera walk through a row of arches to the sea, then the title. */
+words({ demoS: 'Opening' });
 export function demo() {
   const P = newProject({ w: 1920, h: 1080, fps: 30, dur: 8, bg: [...C0.sky] }),
     C = Object.values(P.comps)[0];
-  P.name = 'Sample project';
+  P.name = tr('Sample project');
   P.sample = true;
-  C.name = 'Opening';
+  C.name = T('demoS');
   const was = S.P;
   S.P = P;
   const N = (t, o) => newLayer(t, C, o);
@@ -935,7 +937,7 @@ export function demo() {
     l.ip = Math.max(0, l.ip);
     l.op = C.dur;
   }
-  C.markers = [{ t: 3, l: 'Title' }];
+  C.markers = [{ t: 3, l: tr('Title') }];
   S.P = was;
   return P;
 }
@@ -948,7 +950,7 @@ export const TEMPLATES = {
         bg = mkBg(C, [0.09, 0.29, 0.69, 1], [0.05, 0.12, 0.34, 1]),
         t = newLayer('text', C, {
           tx: { font: 'Montserrat', weight: 900 },
-          p: { text: 'Your title here', size: m * 0.13, boxW: C.w * 0.84 },
+          p: { text: tr('Your title here'), size: m * 0.13, boxW: C.w * 0.84 },
         }),
         u = newLayer('shape', C, {
           sh: { kind: 'rect' },
@@ -979,8 +981,8 @@ export const TEMPLATES = {
             tx: { font: 'Montserrat', weight, align: 'left' },
             p: { text, size, position: [x + m * 0.035, y + dy, 0] },
           }),
-        a = line('Full name', 900, m * 0.052, -m * 0.028),
-        b = line('Role or title', 400, m * 0.034, m * 0.036);
+        a = line(tr('Full name'), 900, m * 0.052, -m * 0.028),
+        b = line(tr('Role or title'), 400, m * 0.034, m * 0.036);
       C.bg = [0.2, 0.21, 0.24, 1];
       C.layers = [a, b, box];
       S.P.cur = C.id;
@@ -1020,7 +1022,7 @@ export const TEMPLATES = {
       );
       const t = newLayer('text', C, {
         tx: { font: 'Lalezar', weight: 400 },
-        p: { text: 'Track name', size: m * 0.085, boxW: m * 0.34 },
+        p: { text: tr('Track name'), size: m * 0.085, boxW: m * 0.34 },
       });
       t.p.scale.x = LOOP.beat[2];
       C.layers = [t, s, bg];
@@ -1036,7 +1038,7 @@ export const TEMPLATES = {
             ip: (i * C.dur) / 3,
             op: ((i + 1) * C.dur) / 3,
             tx: { font: 'Lalezar', weight: 400 },
-            p: { text: x, size: m * 0.2, boxW: C.w * 0.86, position: [C.w / 2, C.h * 0.46, 0] },
+            p: { text: tr(x), size: m * 0.2, boxW: C.w * 0.86, position: [C.w / 2, C.h * 0.46, 0] },
           }),
         ),
         ring = newLayer('shape', C, {

@@ -28,7 +28,7 @@ import { media } from './media.js';
 import { player, wav } from './play.js';
 import { view } from './viewer.js';
 import { SOUNDS, makeSound } from './sfx.js';
-import { T, words } from './text.js';
+import { T, finds, words } from './text.js';
 
 words({
   ciLook: 'Looks',
@@ -1486,7 +1486,7 @@ const seen = new Set(),
     },
     { rootMargin: '160px' },
   );
-const match = (n) => n.toLowerCase().includes(q.trim().toLowerCase());
+const match = (n) => finds(n, q);
 export function cinemaChips() {
   return h(
     'div.chips',

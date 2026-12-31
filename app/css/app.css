@@ -2986,3 +2986,45 @@ claude-people {
   border-radius: 1px;
   background: linear-gradient(#fff2bd, #b8761f);
 }
+
+/* Arabic: panels, menus and windows read from the right; the picture, the timeline and the numbers keep their direction */
+.rtl body {
+  font-family: Barlow, 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+}
+.rtl :is(.lib, .props, .menu, dialog, #toast, .prep, .empty, .stop, .top .ib, .tbar .lead) {
+  direction: rtl;
+}
+.rtl :is(.num, .hex, .sl, .tg, .expr, kbd, .gbar, .arr, .curve, .clr, .tc) {
+  direction: ltr;
+}
+.rtl .pf:has(> .num ~ .num) {
+  direction: ltr;
+  justify-content: flex-start;
+}
+.rtl :is(.nm, .bar span) {
+  text-align: left;
+}
+.rtl .shut > .sh .st .ic {
+  rotate: 90deg;
+}
+.rtl .xbox {
+  margin: 0 25px 5px 0;
+}
+.rtl .sh {
+  padding: 3px 4px 3px 6px;
+}
+.rtl .sb {
+  padding: 0 6px 9px 8px;
+}
+.rtl .item {
+  padding: 4px 2px 6px 6px;
+}
+.rtl dialog header {
+  padding: 12px 18px 6px 12px;
+}
+.rtl .seg:has(svg) {
+  direction: ltr;
+}
+.rtl :is(input, textarea):placeholder-shown {
+  direction: rtl;
+}

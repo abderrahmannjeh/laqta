@@ -9,14 +9,14 @@ import { desk } from './desk.js';
 import { enqueue } from './queue.js';
 import { media } from './media.js';
 import { view, redraw } from './viewer.js';
-import { T, words } from './text.js';
+import { T, tr, ltr, words } from './text.js';
 
 words({
   newP: 'New project',
   create: 'Create',
   startW: 'Start from',
   frame: 'Frame size',
-  secs: 's',
+  secU: 's',
   replaces: 'The current project will be replaced. Save it first if you want to keep it.',
   saveFirst: 'Save current',
   exp: 'Export',
@@ -35,7 +35,8 @@ words({
   begin: 'Start export',
   est: 'Estimated size',
   busyE: 'Exporting',
-  left: 'left',
+  leftE: 'left',
+  minU: 'min',
   cancelE: 'Cancel',
   ready: 'Your file is ready',
   saveF: 'Save file',
@@ -104,7 +105,7 @@ export function newDialog(asScene) {
     const [w, hh] = st.size.split('x').map(Number),
       o = { w, h: hh, fps: st.fps, dur: st.dur };
     if (asScene) {
-      const C = newComp({ name: `Scene ${Object.keys(S.P.comps).length + 1}`, ...o });
+      const C = newComp({ name: tr(`Scene ${Object.keys(S.P.comps).length + 1}`), ...o });
       S.P.comps[C.id] = C;
       S.P.cur = C.id;
       S.sel = [];
@@ -141,7 +142,7 @@ export function newDialog(asScene) {
           }),
         ),
         field(
-          T('durL') + ' (' + T('secs') + ')',
+          T('durL') + ' (' + T('secU') + ')',
           num({ get: () => st.dur, set: (v) => (st.dur = v), min: 0.5, max: 3600, step: 0.5, id: 'n-dur' }),
         ),
       ),
@@ -398,7 +399,7 @@ export function exportDialog(R) {
             : st.format === 'png'
               ? w * hh * 1.4 * st.fps * n
               : n * 192000;
-    info.textContent = `${timecode(n, C.fps)} · ${T('est')} ≈ ${bytes(Math.max(1000, s))}`;
+    info.textContent = `${ltr(timecode(n, C.fps))} · ${T('est')} ≈ ${ltr(bytes(Math.max(1000, s)))}`;
   };
   form();
   async function run() {
@@ -444,7 +445,7 @@ export function exportDialog(R) {
               pc.drawImage(R.canvas, 0, 0, pic.width, pic.height);
             }
             const s = ((now - t0) / 1000 / p) * (1 - p);
-            msg.textContent = `${Math.round(p * 100)}% · ${s > 90 ? Math.round(s / 60) + ' min' : Math.ceil(s) + ' s'} ${T('left')}`;
+            msg.textContent = `${ltr(`${Math.round(p * 100)}%`)} · ${s > 90 ? `${Math.round(s / 60)} ${T('minU')}` : `${Math.ceil(s)} ${T('secU')}`} ${T('leftE')}`;
           }
         },
         ac.signal,
@@ -515,11 +516,12 @@ export function exportDialog(R) {
 }
 
 /* ---------- shortcuts ---------- */
+words({ space: 'Space' });
 const KEYS = [
   [
     'Playback',
     [
-      ['Space', 'Play / pause'],
+      [T('space'), 'Play / pause'],
       ['PgUp / PgDn', 'Previous / next frame'],
       ['0', 'Preview every frame'],
       ['Home / End', 'Start / end'],

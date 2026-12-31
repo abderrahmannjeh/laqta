@@ -25,7 +25,6 @@ import {
   asset,
   removeLayers,
   reid,
-  nameOf,
   zoom0,
   rawSize,
   srcTime,
@@ -98,7 +97,7 @@ import { trackLayer, stabilize, trackCamera, startPlane } from './track.js';
 import { mountTools, removePin, kit, PAINT } from './tools.js';
 import { mountKit } from './kit.js';
 import { SHAPES } from './shapes.js';
-import { T, words } from './text.js';
+import { T, lang, rtl, LANGS, words } from './text.js';
 
 words({
   tBrush: 'Brush, clone stamp, eraser (Ctrl B)',
@@ -119,7 +118,6 @@ words({
   saveP: 'Save project',
   imp: 'Import files…',
   demoP: 'Open the sample project',
-  language: 'Language',
   install: 'Install as a desktop app',
   playT: 'Play (Space)',
   prevF: 'Previous frame',
@@ -345,7 +343,7 @@ const acts = {
       i: 'comp',
       sub: Object.values(S.P.comps)
         .filter((c) => c.id !== S.P.cur)
-        .map((c) => ({ l: c.name, i: 'comp', f: () => addComp(c.id) })),
+        .map((c) => ({ l: c.name, own: 1, i: 'comp', f: () => addComp(c.id) })),
     },
   ],
   layerMenu: (L) => [
@@ -965,6 +963,13 @@ function gutters(a, b, c) {
     return (dx, dy) => set('--ht', clamp(w - dy, 130, innerHeight - 260));
   });
 }
+/* Every panel reads its texts when it is built, so another language starts the page again with the same project. */
+async function setLang(v) {
+  pause();
+  await saveNow();
+  pref.set('lang', v);
+  location.reload();
+}
 const mainMenu = () => [
   { l: T('newP') + '…', i: 'plus', f: () => newDialog() },
   { l: T('openP'), i: 'folder', k: 'Ctrl O', f: openFile },
@@ -1002,6 +1007,11 @@ const mainMenu = () => [
         look();
       },
     })),
+  },
+  {
+    l: 'Language · اللغة',
+    i: 'text',
+    sub: LANGS.map(([v, l]) => ({ l, on: v === lang, f: () => v !== lang && setLang(v) })),
   },
   { l: T('keysT'), i: 'keys', f: keysDialog },
   { l: T('aboutT'), i: 'info', f: aboutDialog },
@@ -1296,6 +1306,7 @@ async function start(state = {}) {
   media.allFonts().then(redraw);
   tidy();
   media.font('Barlow', 500).then(() => bus.emit('theme'));
+  if (rtl) media.font('IBM Plex Sans Arabic', 400).then(() => bus.emit('theme'));
   let dn = 0;
   addEventListener('dragenter', (e) => {
     if (e.dataTransfer?.types.includes('Files')) {

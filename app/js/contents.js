@@ -5,7 +5,7 @@ import { btn, icon, menu, toggle, colour } from './widgets.js';
 import { asTree } from './vector.js';
 import { rectPath } from './raster.js';
 import { pickColour } from './viewer.js';
-import { T, words } from './text.js';
+import { T, tr, words } from './text.js';
 
 words({
   contS: 'Contents',
@@ -87,7 +87,7 @@ export function contents(L, rows, section) {
         [list[i], list[j]] = [list[j], list[i]];
         commit();
       },
-      name = h('input.q', { type: 'text', value: label(q), 'aria-label': T('name') });
+      name = h('input.q', { type: 'text', value: tr(label(q)), 'aria-label': T('name') });
     name.addEventListener('change', () => {
       q.name = name.value.trim().slice(0, 80);
       commit();
@@ -116,7 +116,7 @@ export function contents(L, rows, section) {
               bus.emit('select2');
             },
           },
-          label(q),
+          tr(label(q)),
         ),
         q.it ? btn('plus', T('addIt'), (e, w) => menu(w, addMenu(L, q.it)), { size: 15 }) : '',
         btn(

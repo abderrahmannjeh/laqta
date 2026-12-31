@@ -1,4 +1,5 @@
 // Shared helpers: maths, matrices, colour, easing, noise, ids, DOM and time formatting.
+import { tr, ltr } from './text.js';
 
 export const TAU = Math.PI * 2,
   D2R = Math.PI / 180;
@@ -238,13 +239,14 @@ export function parseTime(str, fps) {
 }
 
 /* ---------- DOM ---------- */
+const SAID = new Set(['title', 'aria-label', 'placeholder', 'alt']);
 export function h(tag, attrs, ...kids) {
   const [name, ...cls] = tag.split('.'),
     e = document.createElement(name || 'div');
   if (cls.length) e.className = cls.join(' ');
   if (attrs)
     for (const k in attrs) {
-      const v = attrs[k];
+      const v = SAID.has(k) ? tr(attrs[k]) : attrs[k];
       if (v === undefined || v === null || v === false) continue;
       if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
       else if (k === 'html')
@@ -254,7 +256,9 @@ export function h(tag, attrs, ...kids) {
       else if (k in e && typeof v !== 'string') e[k] = v;
       else e.setAttribute(k, v === true ? '' : v);
     }
-  for (const k of kids.flat(3)) if (k !== null && k !== undefined && k !== false) e.append(k);
+  /* Texts of the program appear in the chosen language; names and words typed by the person (dir="auto") are left alone. */
+  const own = attrs?.dir === 'auto';
+  for (const k of kids.flat(3)) if (k !== null && k !== undefined && k !== false) e.append(own ? k : ltr(tr(k)));
   return e;
 }
 export const $ = (s, r = document) => r.querySelector(s);
