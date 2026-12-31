@@ -874,6 +874,12 @@ function mediaList() {
       h('b', null, T('importB')),
       h('small', null, T('importH')),
     ),
+    h(
+      'button.sec.wide.af',
+      { type: 'button', id: 'b-auto', onclick: () => acts.autoFilm() },
+      icon('film', 16),
+      T('afM').replace('…', ''),
+    ),
     missing().length > 1
       ? h(
           'button.sec.wide',

@@ -1564,6 +1564,84 @@ select:focus,
   color: var(--t2);
 }
 
+/* auto film */
+.afh {
+  padding: 0 0 4px;
+}
+.afv {
+  display: grid;
+  gap: 6px;
+}
+.afv .hrow {
+  margin: 0;
+}
+.afv b {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.afw {
+  width: 100%;
+  height: 58px;
+  border-radius: 8px;
+  background: var(--well);
+}
+.afv .est {
+  margin: 0;
+  white-space: pre-line;
+}
+.afts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.aft {
+  position: relative;
+  aspect-ratio: 4/3;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--well);
+  cursor: grab;
+}
+.aft img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.aft i {
+  position: absolute;
+  left: 5px;
+  bottom: 5px;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(16, 16, 18, 0.78);
+  color: #fff;
+  font-style: normal;
+  font-weight: 600;
+  text-align: center;
+}
+.aft .ib {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  background: rgba(16, 16, 18, 0.78);
+  color: #fff;
+}
+.dbody > .src + .seg {
+  margin-top: 8px;
+}
+.dbody > div > .afts ~ .hint {
+  display: inline;
+  padding: 0 10px;
+}
+
 /* preview */
 .view {
   container: view/inline-size;
@@ -2994,7 +3072,7 @@ claude-people {
 .rtl :is(.lib, .props, .menu, dialog, #toast, .prep, .empty, .stop, .top .ib, .tbar .lead) {
   direction: rtl;
 }
-.rtl :is(.num, .hex, .sl, .tg, .expr, kbd, .gbar, .arr, .curve, .clr, .tc) {
+.rtl :is(.num, .hex, .sl, .tg, .expr, kbd, .gbar, .arr, .curve, .clr, .tc, .afw) {
   direction: ltr;
 }
 .rtl .pf:has(> .num ~ .num) {

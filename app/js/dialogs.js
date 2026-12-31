@@ -227,7 +227,8 @@ export async function savePicture(R) {
 
 /* ---------- export ---------- */
 const last = { format: 'mp4', scale: 1, quality: 'high', audio: true, alpha: false, part: 'all' };
-export function exportDialog(R) {
+/* now: start straight away with the usual settings. */
+export function exportDialog(R, now) {
   const C = comp(),
     st = { ...last, fps: C.fps, part: C.wa ? 'wa' : 'all' },
     body = h('div'),
@@ -402,6 +403,7 @@ export function exportDialog(R) {
     info.textContent = `${ltr(timecode(n, C.fps))} · ${T('est')} ≈ ${ltr(bytes(Math.max(1000, s)))}`;
   };
   form();
+  if (now) run();
   async function run() {
     const nm = safeName(C.name),
       path = !desk

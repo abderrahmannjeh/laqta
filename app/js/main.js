@@ -92,6 +92,7 @@ import { overlays, anyOver, mountScopes } from './rulers.js';
 import { saveMine, loadMine } from './mine.js';
 import { install } from './isf.js';
 import { ACCEPT, OPEN, takeDocs, isDoc, dropped, isDrawing, toShapes } from './imports.js';
+import { autoFilm } from './autofilm.js';
 import { demo, GROUPS } from './presets.js';
 import { trackLayer, stabilize, trackCamera, startPlane } from './track.js';
 import { mountTools, removePin, kit, PAINT } from './tools.js';
@@ -411,6 +412,7 @@ const acts = {
     GROUPS.find((g) => g.id === 'text').items.map((i) => ({ l: i.n, i: 'text', f: () => applyMotion('text', i.id) })),
   pickFiles: () => picker(ACCEPT, true, (fs) => bring(fs)),
   newScene: () => newDialog(true),
+  autoFilm: () => autoFilm({ guard, done: (now) => now && exportDialog(R, true) }),
   compSettings: () => {
     selectLayer(null);
     goProps();
@@ -972,6 +974,7 @@ async function setLang(v) {
 }
 const mainMenu = () => [
   { l: T('newP') + '…', i: 'plus', f: () => newDialog() },
+  { l: T('afM'), i: 'film', f: () => acts.autoFilm() },
   { l: T('openP'), i: 'folder', k: 'Ctrl O', f: openFile },
   { l: T('saveP'), i: 'save', k: 'Ctrl S', f: () => saveProject() },
   desk && { l: T('saveAsP'), i: 'save', k: 'Ctrl Shift S', f: () => saveProject({ as: true }) },
