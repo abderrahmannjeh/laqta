@@ -598,7 +598,7 @@ export const aboutDialog = () =>
       'div.about',
       null,
       logo(52),
-      h('b', null, `Laqta ${desk?.version || '2.1'}`),
+      h('b', null, `Laqta ${desk?.version || '2.2'}`),
       h('p', null, T('aboutP')),
       h('h3', null, T('aboutC')),
       h(
