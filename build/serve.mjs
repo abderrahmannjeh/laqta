@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import readPlugins from '../plugins.cjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');
-const port = Number(process.argv[2]) || 8123;
+const port = Number(process.argv[2] ?? 8123); // 0: any free port
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -18,7 +18,7 @@ const types = {
   '.json': 'application/json',
 };
 
-http
+const server = http
   .createServer(async (req, res) => {
     const send = (data, type) => res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }).end(data);
     let name;
@@ -37,4 +37,8 @@ http
       send(data, types[path.extname(file)] || 'application/octet-stream');
     });
   })
-  .listen(port, '127.0.0.1', () => console.log(`Laqta: http://localhost:${port}`));
+  .on('error', (e) => {
+    console.error(e.code === 'EADDRINUSE' ? `Port ${port} is taken. Try another one: npm run web 8200` : e.message);
+    process.exitCode = 1;
+  })
+  .listen(port, '127.0.0.1', () => console.log(`Laqta: http://localhost:${server.address().port}`));

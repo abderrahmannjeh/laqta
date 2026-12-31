@@ -1,0 +1,41 @@
+# On every pull request and on main: the tests, the real program on Linux, and the program built and used on Windows.
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Libraries for a program with a window
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgtk-3-0t64 libnss3 libasound2t64 libgbm1
+      - name: The real program
+        run: xvfb-run -a node test/app.mjs --no-sandbox --use-gl=angle --use-angle=swiftshader
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build win32
+      - name: The program that was built
+        run: node test/app.mjs dist/Laqta-win32-x64/Laqta.exe --use-gl=angle --use-angle=swiftshader
