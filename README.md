@@ -1,11 +1,14 @@
 # Laqta
 
+[English guide](README.en.md)
+
 Éditeur d'animation et de montage vidéo pour Windows, dans l'esprit d'After Effects. Il est gratuit, sans abonnement, et marche sans connexion.
 
 ![La fenêtre principale : bibliothèque d'effets, aperçu, propriétés et timeline](docs/captures/apercu.png)
 
 ## Ce qu'il sait faire
 
+- **Film automatique** : une voix et des images deviennent un film monté, prêt à exporter
 - **Animation** : calques, masques, caches, images clés, courbes et expressions
 - **Effets** : 192 effets intégrés et 320 plugins gratuits au format ISF
 - **3D** : textes et formes en volume, modèles OBJ et GLB, caméras, lumières et ombres
@@ -13,13 +16,18 @@
 - **Personnages** : 15 personnages animés et 10 décors
 - **Outils** : suivi de mouvement, stabilisation, détourage, marionnette, dessin image par image
 - **Import** : projets After Effects, Photoshop, Lottie, SVG et sous-titres
+- **Formats** : horizontal, carré, cinéma, et vertical pour TikTok, Reels et Shorts, jusqu'à la 4K
 - **Export** : MP4, WebM, GIF, PNG et WAV, avec une file d'attente
 
-L'interface est en anglais. Les textes en arabe s'écrivent de droite à gauche.
+L'interface est en anglais. Pour la mettre en arabe : menu ☰, puis **Language · اللغة**, puis **العربية**.
 
 ## Captures d'écran
 
 <table>
+  <tr>
+    <td width="50%"><img src="docs/captures/film-auto.png" alt="La fenêtre du film automatique, avec la voix, quatre images et les réglages"><br><b>Film automatique</b> : les traits rouges sont les coupes, posées dans les pauses de la voix</td>
+    <td width="50%"><img src="docs/captures/arabe.png" alt="L'interface en arabe, avec un film vertical et son titre"><br><b>Interface en arabe</b> : le film obtenu, encore modifiable</td>
+  </tr>
   <tr>
     <td width="50%"><img src="docs/captures/courbes.png" alt="Courbe de l'échelle d'un sous-titre dans la timeline"><br><b>Courbes</b> : la vitesse d'une animation se règle à la main</td>
     <td width="50%"><img src="docs/captures/effets.png" alt="Trame de bande dessinée posée sur toute l'image"><br><b>Effets</b> : chaque réglage peut être animé</td>
@@ -37,6 +45,16 @@ L'interface est en anglais. Les textes en arabe s'écrivent de droite à gauche.
 ![La fenêtre d'export en MP4](docs/captures/export.png)
 
 **Export** : format, taille, images par seconde et qualité
+
+## Faire un film avec une voix et des images
+
+1. Ouvre le menu ☰, puis **Auto film from a voice and pictures…**
+2. Choisis l'enregistrement de la voix, puis ajoute des images ou des vidéos. Fais-les glisser pour changer leur ordre.
+3. Choisis le format, le rythme, les transitions et le style de film.
+4. Si tu veux du texte à l'écran, colle ce que dit la voix. Laqta place chaque phrase au bon moment. Un texte SRT garde ses propres temps.
+5. Clique sur **Make the film** pour le retoucher, ou sur **Make and export** pour l'exporter tout de suite.
+
+Laqta entend les pauses de la voix, mais il ne comprend pas les mots : c'est à toi de donner le texte.
 
 ## Langages
 
@@ -76,7 +94,22 @@ npm run installer
 
 La première commande crée `dist/Laqta-win32-x64/Laqta.exe`, qui marche sans installation. La seconde crée `dist/Laqta-Setup.exe` en quelques minutes. Elle a besoin de [NSIS](https://nsis.sourceforge.io), qui est gratuit.
 
-Le numéro de version se change dans `package.json` et dans `preload.cjs`.
+Le numéro de version se change dans `package.json`, `package-lock.json`, `preload.cjs` et `app/js/dialogs.js`. `npm test` vérifie que les quatre sont d'accord.
+
+## Tester
+
+```
+npm test
+npm run test:app
+```
+
+La première commande vérifie en une seconde le projet, le plan du film automatique, les plugins, le petit serveur et la liste arabe. La seconde ouvre le vrai programme et s'en sert : elle dessine tous les effets, exporte un film dans chaque format, enregistre puis rouvre un projet et passe l'interface en arabe. Elle dure une à trois minutes. Pour essayer un programme déjà fabriqué :
+
+```
+node test/app.mjs dist/Laqta-win32-x64/Laqta.exe
+```
+
+Sur GitHub, `.github/workflows/tests.yml` lance ces tests sur chaque pull request et à chaque envoi sur `main`, sous Linux et sous Windows. Le résultat s'affiche dans la pull request et dans l'onglet **Actions**.
 
 ## Organisation du dossier
 
@@ -90,6 +123,8 @@ app/fonts/              les polices
 app/plugins/            320 effets gratuits au format ISF
 app/vendor/             les bibliothèques externes
 build/                  les scripts de fabrication
+test/                   les tests
+.github/workflows/      les tests lancés par GitHub
 docs/captures/          les images de cette page
 ```
 
@@ -100,7 +135,8 @@ docs/captures/          les images de cette page
 - `main.js` : démarrage, fenêtre, menus, raccourcis clavier
 - `model.js` : le projet (scènes, calques, propriétés, images clés, historique)
 - `expr.js` : l'interpréteur des expressions
-- `util.js`, `text.js` : outils communs et textes de l'interface
+- `util.js` : outils communs
+- `text.js`, `ar.js` : textes de l'interface, et leur traduction en arabe
 
 **Rendu**
 
@@ -131,6 +167,7 @@ docs/captures/          les images de cette page
 
 - `presets.js`, `ready.js`, `shapes.js`, `mine.js` : mouvements, styles, titres, formes, préréglages personnels
 - `actor.js`, `sets.js` : les personnages et les décors
+- `autofilm.js`, `cutplan.js` : le film automatique, et le calcul de ses coupes, de ses cadrages et de ses textes
 - `sfx.js` : les sons fabriqués par le programme
 
 **Outils**
@@ -176,16 +213,23 @@ Pour un effet intégré, ajoute une entrée dans l'objet `FX` de `app/js/effects
 
 ## Traduire l'interface
 
-Les textes sont en anglais. Chaque fichier déclare les siens avec `words({ clé: 'Texte' })`, et le reste du code les lit avec `T('clé')`. Les noms des effets et des réglages sont dans leurs déclarations.
+Chaque fichier déclare ses textes en anglais avec `words({ clé: 'Texte' })`, et le reste du code les lit avec `T('clé')`. Les noms des effets et des réglages sont dans leurs déclarations.
 
-## Différence avec la version 2.1 installée
+La traduction arabe est dans `app/js/ar.js`, une ligne par texte :
 
-Deux corrections ont été faites après l'installateur 2.1 :
+```js
+  'Render queue': 'قائمة التصدير',
+```
 
-- Quand le flou de mouvement est actif avec une caméra, la première image d'une scène pouvait mélanger deux points de vue (`camera()` dans `model.js` et `cam()` dans `render.js`).
-- La liste **Weight** pouvait rester vide quand une police fournie par Laqta était aussi installée sur l'ordinateur (`weightsOf()` dans `props.js`).
+Pour corriger un mot, change sa ligne. Un texte absent de la liste reste en anglais : c'est le cas des noms des 320 plugins. Une ligne qui commence par `#` ne vaut que pour une clé, quand un même mot anglais a deux sens. Pour une autre langue, crée une liste semblable et ajoute-la dans `LANGS` et `LISTS`, au début de `text.js`.
 
-Le reste est le même programme, avec un code remis en forme pour être lisible.
+## Nouveautés de la version 2.2
+
+- Le film automatique
+- L'interface en arabe
+- Le format TikTok, Reels et Shorts, et la 4K verticale
+- Les 320 plugins dans la version navigateur
+- Deux corrections : la première image d'une scène avec caméra et flou de mouvement, et la liste **Weight** qui restait vide pour certaines polices
 
 ## Licences
 
