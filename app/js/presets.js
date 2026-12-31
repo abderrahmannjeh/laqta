@@ -737,7 +737,8 @@ const allProps = (L) => [
 /* ---------- templates ---------- */
 export const SIZES = [
   ['1920x1080', 'Landscape 16:9'],
-  ['1080x1920', 'Vertical 9:16'],
+  ['1080x1920', 'TikTok, Reels, Shorts'],
+  ['2160x3840', 'Vertical 4K'],
   ['1080x1080', 'Square 1:1'],
   ['1080x1350', 'Portrait 4:5'],
   ['2048x858', 'Cinema 2.39:1'],
