@@ -1,5 +1,5 @@
 // Working with music: finding the beats, laying clips on them, and lowering the music while someone speaks.
-import { S, comp, commit, hasAudio, visual, bus, setVal, getVal, srcDur, nameOf } from './model.js';
+import { S, comp, commit, hasAudio, visual, bus, setVal, getVal, srcDur } from './model.js';
 import { media } from './media.js';
 import { h, clamp, uid } from './util.js';
 import { dialog, field, num, choice, toast } from './widgets.js';

@@ -6,7 +6,7 @@ import {
   comp,
   layer,
   selLayers,
-  nameOf,
+  showName,
   hasAudio,
   visual,
   placed,
@@ -48,7 +48,7 @@ import { selectLayer, view } from './viewer.js';
 import { media } from './media.js';
 import { FX } from './effects.js';
 import { keyAssist } from './assist.js';
-import { T, words } from './text.js';
+import { T, tr, words } from './text.js';
 
 words({
   addLayer: 'Add layer',
@@ -736,16 +736,16 @@ function shown(L) {
 }
 const labelOf = (d, g) =>
   (g.id === 'fx'
-    ? (g.ref.name || FX[g.ref.type].n) + ' · '
+    ? tr(g.ref.name || FX[g.ref.type].n) + ' · '
     : g.id === 'vec'
-      ? (g.ref.name || VEC[g.ref.t].n) + ' · '
+      ? tr(g.ref.name || VEC[g.ref.t].n) + ' · '
       : g.id === 'pin'
-        ? (g.ref.name || 'Pin') + ' · '
+        ? tr(g.ref.name || 'Pin') + ' · '
         : g.id === 'mask'
           ? T('mask') + ' · '
           : g.id === 'anim'
             ? T('animr') + ' · '
-            : '') + d.l;
+            : '') + tr(d.l);
 words({ mask: 'Mask', animr: 'Animator' });
 function rebuild() {
   if (!S.P) return;
@@ -765,6 +765,7 @@ function rebuild() {
             'aria-pressed': String(k.id === S.P.cur),
             onclick: () => bus.emit('opencomp', k.id),
             ondblclick: () => acts.compSettings(),
+            dir: 'auto',
           },
           k.name,
         ),
@@ -803,12 +804,12 @@ function layerRow(C, L, i, small) {
       );
       return b;
     };
-  const nm = h('span.nm', { dir: 'auto' }, nameOf(L)),
+  const nm = h('span.nm', { dir: 'auto' }, showName(L)),
     bar = h(
       'div.bar',
       { style: { '--a': L.ip, '--d': L.op - L.ip, '--c': LABELS[L.label] }, 'data-t': L.type },
       h('i.hl'),
-      h('span', { dir: 'auto' }, nameOf(L)),
+      h('span', { dir: 'auto' }, showName(L)),
       h('i.hr'),
     );
   if (L.type === 'audio' || (L.type === 'video' && asset(L.src)?.audio)) bar.append(h('canvas.wv'));
@@ -851,11 +852,11 @@ function layerRow(C, L, i, small) {
         : h(
             'span.sws',
             null,
-            L.fx.length ? h('span.fxn', { title: L.fx.map((f) => FX[f.type]?.n).join(', ') }, icon('fx', 15)) : '',
+            L.fx.length ? h('span.fxn', { title: L.fx.map((f) => tr(FX[f.type]?.n)).join(', ') }, icon('fx', 15)) : '',
             visual(L) ? sw('mb', '', 'mb', T('mblur')) : '',
             placed(L) && L.type !== 'model' ? sw('cube', '', 'd3', T('d3')) : '',
             L.parent
-              ? h('span.fxn', { title: T('parent') + ': ' + nameOf(layer(L.parent) || {}) }, icon('link', 15))
+              ? h('span.fxn', { title: T('parent') + ': ' + showName(layer(L.parent) || {}) }, icon('link', 15))
               : '',
           ),
     ),
@@ -1133,7 +1134,7 @@ const propMenu = (L, path) => [
 ];
 export function rename(L, el) {
   if (!el) return;
-  const i = h('input.rn', { type: 'text', dir: 'auto', value: nameOf(L) });
+  const i = h('input.rn', { type: 'text', dir: 'auto', value: showName(L) });
   el.replaceWith(i);
   i.focus();
   i.select();
@@ -1141,7 +1142,8 @@ export function rename(L, el) {
   const end = (s) => {
     if (ok) return;
     ok = true;
-    if (s && i.value.trim()) L.name = i.value.trim().slice(0, 80);
+    const v = i.value.trim().slice(0, 80);
+    if (s && v && v !== showName(L)) L.name = v;
     commit();
   };
   i.addEventListener('blur', () => end(true));

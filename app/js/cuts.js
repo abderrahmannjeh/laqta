@@ -43,7 +43,7 @@ export const cuts = (C) => {
     }
   return out.sort((p, q) => p[1].ip - q[1].ip);
 };
-function place(C, kind, [a, b], o, ease) {
+export function place(C, kind, [a, b], o, ease) {
   const old = C.layers.find((l) => l.type === 'trans' && l.a === (a?.id || null) && l.b === (b?.id || null));
   if (old) {
     setKind(old, kind, o, ease);

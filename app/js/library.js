@@ -15,7 +15,6 @@ import {
   visual,
   setVal,
   removeLayers,
-  nameOf,
 } from './model.js';
 import { h, bytes, timecode, $, $$, copy, clamp } from './util.js';
 import { btn, icon, menu, toast } from './widgets.js';
@@ -30,7 +29,7 @@ import { view } from './viewer.js';
 import { mineGroup } from './mine.js';
 import { isSubs, addSubs } from './subs.js';
 import { cinemaChips, cinemaList, openCinema } from './cinema.js';
-import { T, words } from './text.js';
+import { T, finds, words } from './text.js';
 
 words({
   search: 'Search…',
@@ -153,7 +152,7 @@ export function render() {
   el.replaceChildren(h('div.ltop', null, top), body);
   list();
 }
-const match = (n) => n.toLowerCase().includes(q.trim().toLowerCase());
+const match = (n) => finds(n, q);
 function list() {
   if (tab === 'media') return mediaList();
   if (tab === 'motion') return motionList();
@@ -874,6 +873,12 @@ function mediaList() {
       icon('import', 22),
       h('b', null, T('importB')),
       h('small', null, T('importH')),
+    ),
+    h(
+      'button.sec.wide.af',
+      { type: 'button', id: 'b-auto', onclick: () => acts.autoFilm() },
+      icon('film', 16),
+      T('afM').replace('…', ''),
     ),
     missing().length > 1
       ? h(

@@ -6,7 +6,7 @@ import {
   layer,
   selLayers,
   sel1,
-  nameOf,
+  showName,
   typeName,
   groups,
   find,
@@ -590,7 +590,7 @@ function fields(L, path, d) {
             ['', T('noLayer')],
             ...comp()
               .layers.filter((l) => l !== L && (d.audio ? hasAudio(l) : visual(l)))
-              .map((l) => [l.id, nameOf(l)]),
+              .map((l) => [l.id, showName(l)]),
           ],
           label: lab,
         }),
@@ -903,7 +903,7 @@ function layerPanel(L, C) {
       h('input.tin1.lname', {
         type: 'text',
         dir: 'auto',
-        value: nameOf(L),
+        value: showName(L),
         id: 'l-name',
         'aria-label': T('name'),
         onchange: (e) => {
@@ -1012,7 +1012,9 @@ function transS(L, C) {
   const names = Object.entries(KINDS).map(([k, v]) => [k, v.n]),
     clips = [
       ['', T('none')],
-      ...C.layers.filter((l) => visual(l) && l.type !== 'adjust').map((l) => [l.id, `${layerIndex(l)} · ${nameOf(l)}`]),
+      ...C.layers
+        .filter((l) => visual(l) && l.type !== 'adjust')
+        .map((l) => [l.id, `${layerIndex(l)} · ${showName(l)}`]),
     ],
     put = (k, v) => {
       L[k] = v || null;
@@ -1562,7 +1564,7 @@ function actorS(L, C) {
             L.voice = v;
             commit();
           },
-          options: [['', T('none')], ...sound.map((l) => [l.id, `${layerIndex(l)} · ${nameOf(l)}`])],
+          options: [['', T('none')], ...sound.map((l) => [l.id, `${layerIndex(l)} · ${showName(l)}`])],
           id: 'ac-voice',
         }),
         T('voiceH'),
@@ -1614,7 +1616,7 @@ function modelS(L) {
 }
 function linkSct(L, C) {
   const others = C.layers.filter((l) => l !== L),
-    opt = (f) => [['', T('none')], ...others.filter(f).map((l) => [l.id, `${layerIndex(l)} · ${nameOf(l)}`])],
+    opt = (f) => [['', T('none')], ...others.filter(f).map((l) => [l.id, `${layerIndex(l)} · ${showName(l)}`])],
     sw = (k, l) => plain(T(l), toggle({ get: () => !!L[k], set: (v) => upd(L, (q) => (q[k] = v)), label: T(l) }));
   return section('mix', T('mixS'), [
     visual(L)

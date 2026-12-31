@@ -11,7 +11,7 @@ const platform = process.argv[2] || process.platform;
 const windows = platform === 'win32';
 
 /* Only what the program needs goes in: no build tools, no node_modules. */
-const wanted = /^\/(app|main\.cjs|preload\.cjs|icon\.png|package\.json|THIRD-PARTY\.txt)(\/|$)/;
+const wanted = /^\/(app|main\.cjs|preload\.cjs|plugins\.cjs|icon\.png|package\.json|THIRD-PARTY\.txt)(\/|$)/;
 
 const [folder] = await packager({
   dir: root,

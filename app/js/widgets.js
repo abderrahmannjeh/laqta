@@ -1,7 +1,7 @@
 // Building blocks of the interface: icons, number fields that scrub, colour and choice fields, menus, dialogs, notices.
 import { h, clamp, round, hex, rgb, css, $ } from './util.js';
 import { compile } from './expr.js';
-import { T, words } from './text.js';
+import { T, finds, rtl, words } from './text.js';
 
 words({ ok: 'OK', cancel: 'Cancel', back: 'Back', close: 'Close' });
 
@@ -389,7 +389,7 @@ export function menu(at, items, o = {}) {
       m.append(
         row({
           l: T('back'),
-          i: 'left',
+          i: rtl ? 'right' : 'left',
           f: () => {
             list(...up);
             return true;
@@ -399,8 +399,8 @@ export function menu(at, items, o = {}) {
     for (const it of its)
       if (it) m.append(it.sep ? h('hr') : it.head ? h('b', null, it.head) : it.el ? it.el : row(it, its, up));
   };
-  const row = (it, its, up) =>
-    h(
+  const row = (it, its, up) => {
+    const b = h(
       'button',
       {
         type: 'button',
@@ -418,10 +418,13 @@ export function menu(at, items, o = {}) {
           : it.i
             ? icon(it.i, 16)
             : h('i.dot.none'),
-      h('span', null, it.l),
+      h('span', it.own ? { dir: 'auto' } : null, it.l),
       it.k && h('kbd', { dir: 'ltr' }, it.k),
-      it.sub && icon('right', 14),
+      it.sub && icon(rtl ? 'left' : 'right', 14),
     );
+    b.said = it.l;
+    return b;
+  };
   list(items);
   document.body.append(m);
   const place = () => {
@@ -441,10 +444,7 @@ export function menu(at, items, o = {}) {
     const q = h('input.q', {
       type: 'search',
       placeholder: T('search'),
-      oninput: () => {
-        const v = q.value.trim().toLowerCase();
-        m.querySelectorAll('button').forEach((b) => (b.hidden = v && !b.textContent.toLowerCase().includes(v)));
-      },
+      oninput: () => m.querySelectorAll('button').forEach((b) => (b.hidden = !finds(b.said || b.textContent, q.value))),
     });
     m.prepend(q);
     if (!sheet) q.focus();

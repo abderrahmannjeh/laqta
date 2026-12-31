@@ -3,6 +3,7 @@ const { app, BrowserWindow, protocol, dialog, ipcMain, shell, session, Menu, pow
 const path = require('node:path'),
   fs = require('node:fs'),
   fsp = fs.promises;
+const readPlugins = require('./plugins.cjs');
 
 const ROOT = path.join(__dirname, 'app'),
   DEV = process.argv.includes('--dev'),
@@ -453,26 +454,7 @@ on('setFiles', async (id, list) => {
     if (mine && g.isAttached()) g.detach();
   }
 });
-on('plugins', async () => {
-  const d = path.join(ROOT, 'plugins'),
-    V = /\.vs$/i,
-    l = await fsp.readdir(d).catch(() => []),
-    has = new Set(l.map((f) => f.toLowerCase())),
-    o = [];
-  for (const f of l)
-    if (/\.fs$/i.test(f)) {
-      const n = f.slice(0, -3),
-        v = has.has(n.toLowerCase() + '.vs')
-          ? l.find((x) => V.test(x) && x.slice(0, -3).toLowerCase() === n.toLowerCase())
-          : null;
-      o.push({
-        name: n,
-        fs: await fsp.readFile(path.join(d, f), 'utf8'),
-        vs: v ? await fsp.readFile(path.join(d, v), 'utf8') : '',
-      });
-    }
-  return o;
-});
+on('plugins', () => readPlugins(path.join(ROOT, 'plugins')));
 on('ready', () => {
   up = true;
   const f = waiting;

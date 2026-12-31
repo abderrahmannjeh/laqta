@@ -1,5 +1,5 @@
 // Panels for the tools and for effects that need more than sliders: pins, strokes, trackers, the roto brush.
-import { S, bus, comp, layer, commit, nameOf, visual, PIN } from './model.js';
+import { S, bus, comp, layer, commit, showName, visual, PIN } from './model.js';
 import { h } from './util.js';
 import { btn, icon, num, slider, colour, choice, toggle, toast } from './widgets.js';
 import { stepCel, repeatCel } from './onion.js';
@@ -365,7 +365,7 @@ export function fxExtra(L, f, rows, acts) {
             const N = layer(v, C);
             if (N) attach(L, f, N);
           },
-          options: [['', T('chooseL')], ...o.map((l) => [l.id, nameOf(l)])],
+          options: [['', T('chooseL')], ...o.map((l) => [l.id, showName(l)])],
           label: T('planeOn'),
           id: 'plane-on',
         }),

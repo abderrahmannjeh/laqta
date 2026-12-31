@@ -25,7 +25,6 @@ import {
   asset,
   removeLayers,
   reid,
-  nameOf,
   zoom0,
   rawSize,
   srcTime,
@@ -93,12 +92,13 @@ import { overlays, anyOver, mountScopes } from './rulers.js';
 import { saveMine, loadMine } from './mine.js';
 import { install } from './isf.js';
 import { ACCEPT, OPEN, takeDocs, isDoc, dropped, isDrawing, toShapes } from './imports.js';
+import { autoFilm } from './autofilm.js';
 import { demo, GROUPS } from './presets.js';
 import { trackLayer, stabilize, trackCamera, startPlane } from './track.js';
 import { mountTools, removePin, kit, PAINT } from './tools.js';
 import { mountKit } from './kit.js';
 import { SHAPES } from './shapes.js';
-import { T, words } from './text.js';
+import { T, lang, rtl, LANGS, words } from './text.js';
 
 words({
   tBrush: 'Brush, clone stamp, eraser (Ctrl B)',
@@ -119,7 +119,6 @@ words({
   saveP: 'Save project',
   imp: 'Import files…',
   demoP: 'Open the sample project',
-  language: 'Language',
   install: 'Install as a desktop app',
   playT: 'Play (Space)',
   prevF: 'Previous frame',
@@ -345,7 +344,7 @@ const acts = {
       i: 'comp',
       sub: Object.values(S.P.comps)
         .filter((c) => c.id !== S.P.cur)
-        .map((c) => ({ l: c.name, i: 'comp', f: () => addComp(c.id) })),
+        .map((c) => ({ l: c.name, own: 1, i: 'comp', f: () => addComp(c.id) })),
     },
   ],
   layerMenu: (L) => [
@@ -413,6 +412,7 @@ const acts = {
     GROUPS.find((g) => g.id === 'text').items.map((i) => ({ l: i.n, i: 'text', f: () => applyMotion('text', i.id) })),
   pickFiles: () => picker(ACCEPT, true, (fs) => bring(fs)),
   newScene: () => newDialog(true),
+  autoFilm: () => autoFilm({ guard, done: (now) => now && exportDialog(R, true) }),
   compSettings: () => {
     selectLayer(null);
     goProps();
@@ -965,8 +965,16 @@ function gutters(a, b, c) {
     return (dx, dy) => set('--ht', clamp(w - dy, 130, innerHeight - 260));
   });
 }
+/* Every panel reads its texts when it is built, so another language starts the page again with the same project. */
+async function setLang(v) {
+  pause();
+  await saveNow();
+  pref.set('lang', v);
+  location.reload();
+}
 const mainMenu = () => [
   { l: T('newP') + '…', i: 'plus', f: () => newDialog() },
+  { l: T('afM'), i: 'film', f: () => acts.autoFilm() },
   { l: T('openP'), i: 'folder', k: 'Ctrl O', f: openFile },
   { l: T('saveP'), i: 'save', k: 'Ctrl S', f: () => saveProject() },
   desk && { l: T('saveAsP'), i: 'save', k: 'Ctrl Shift S', f: () => saveProject({ as: true }) },
@@ -1002,6 +1010,11 @@ const mainMenu = () => [
         look();
       },
     })),
+  },
+  {
+    l: 'Language · اللغة',
+    i: 'text',
+    sub: LANGS.map(([v, l]) => ({ l, on: v === lang, f: () => v !== lang && setLang(v) })),
   },
   { l: T('keysT'), i: 'keys', f: keysDialog },
   { l: T('aboutT'), i: 'info', f: aboutDialog },
@@ -1154,6 +1167,26 @@ function key(e) {
   if (used) e.preventDefault();
 }
 
+/* ---------- the plugins that come with Laqta ---------- */
+/* The desktop program reads them from its folder; in a browser, the server that gives the page gives the same list. */
+const bundled = async () => {
+  if (desk) return desk.plugins();
+  const r = await fetch('plugins/index.json');
+  return r.ok ? r.json() : [];
+};
+async function mountPlugins() {
+  try {
+    for (const q of await bundled())
+      try {
+        install({ ...q, own: 1 });
+      } catch (e) {
+        console.warn(q.name, e.message);
+      }
+  } catch (e) {
+    console.warn('plugins', e);
+  }
+}
+
 /* ---------- the desktop program ---------- */
 const look = () => {
   const v = pref.get('look') || 'dark';
@@ -1161,17 +1194,6 @@ const look = () => {
   else document.documentElement.dataset.theme = v;
 };
 async function mountDesk() {
-  look();
-  try {
-    for (const q of await desk.plugins())
-      try {
-        install({ ...q, own: 1 });
-      } catch (e) {
-        console.warn(q.name, e.message);
-      }
-  } catch (e) {
-    console.warn(e);
-  }
   /* Fonts installed on the computer, with the weights each family really has. */
   try {
     const W = [
@@ -1232,7 +1254,9 @@ async function start(state = {}) {
     return;
   }
   mountRam(R);
+  if (desk) look();
   await loadPlugins();
+  await mountPlugins();
   if (desk) await mountDesk();
   build();
   loadMine();
@@ -1285,6 +1309,7 @@ async function start(state = {}) {
   media.allFonts().then(redraw);
   tidy();
   media.font('Barlow', 500).then(() => bus.emit('theme'));
+  if (rtl) media.font('IBM Plex Sans Arabic', 400).then(() => bus.emit('theme'));
   let dn = 0;
   addEventListener('dragenter', (e) => {
     if (e.dataTransfer?.types.includes('Files')) {

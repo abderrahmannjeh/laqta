@@ -5,7 +5,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron'),
     (...a) =>
       ipcRenderer.invoke(n, ...a);
 contextBridge.exposeInMainWorld('laqtaDesk', {
-  version: '2.1.0',
+  version: '2.2.0',
   pathOf: (f) => webUtils.getPathForFile(f),
   join: (a, b) => a.replace(/[\\/]+$/, '') + (process.platform === 'win32' ? '\\' : '/') + b,
   saveAs: go('saveAs'),
