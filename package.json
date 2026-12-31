@@ -20,5 +20,10 @@
     "@electron/packager": "^20.3.1",
     "electron": "45.8.3",
     "prettier": "^3.10.3"
+  },
+  "overrides": {
+    "@electron/asar": {
+      "glob": "^15.0.20"
+    }
   }
 }
