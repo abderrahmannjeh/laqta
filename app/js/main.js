@@ -1154,6 +1154,26 @@ function key(e) {
   if (used) e.preventDefault();
 }
 
+/* ---------- the plugins that come with Laqta ---------- */
+/* The desktop program reads them from its folder; in a browser, the server that gives the page gives the same list. */
+const bundled = async () => {
+  if (desk) return desk.plugins();
+  const r = await fetch('plugins/index.json');
+  return r.ok ? r.json() : [];
+};
+async function mountPlugins() {
+  try {
+    for (const q of await bundled())
+      try {
+        install({ ...q, own: 1 });
+      } catch (e) {
+        console.warn(q.name, e.message);
+      }
+  } catch (e) {
+    console.warn('plugins', e);
+  }
+}
+
 /* ---------- the desktop program ---------- */
 const look = () => {
   const v = pref.get('look') || 'dark';
@@ -1161,17 +1181,6 @@ const look = () => {
   else document.documentElement.dataset.theme = v;
 };
 async function mountDesk() {
-  look();
-  try {
-    for (const q of await desk.plugins())
-      try {
-        install({ ...q, own: 1 });
-      } catch (e) {
-        console.warn(q.name, e.message);
-      }
-  } catch (e) {
-    console.warn(e);
-  }
   /* Fonts installed on the computer, with the weights each family really has. */
   try {
     const W = [
@@ -1232,7 +1241,9 @@ async function start(state = {}) {
     return;
   }
   mountRam(R);
+  if (desk) look();
   await loadPlugins();
+  await mountPlugins();
   if (desk) await mountDesk();
   build();
   loadMine();

@@ -65,7 +65,7 @@ Pour travailler dans Chrome ou Edge, sans Electron :
 npm run web
 ```
 
-puis ouvre http://localhost:8123. Dans le navigateur, les 320 plugins ne sont pas chargés et les fichiers s'enregistrent par téléchargement.
+puis ouvre http://localhost:8123. Tous les effets y sont, avec les 320 plugins. Les fichiers s'enregistrent par téléchargement.
 
 ## Fabriquer le programme Windows
 
@@ -82,6 +82,7 @@ Le numéro de version se change dans `package.json` et dans `preload.cjs`.
 
 ```
 main.cjs, preload.cjs   la fenêtre Electron et l'accès aux fichiers du PC
+plugins.cjs             lit les plugins de app/plugins/, pour la fenêtre et pour le navigateur
 app/index.html          la page
 app/css/                les styles, et les polices déclarées dans fonts.css
 app/js/                 l'éditeur (voir plus bas)

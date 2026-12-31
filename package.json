@@ -14,7 +14,7 @@
     "web": "node build/serve.mjs",
     "build": "node build/pack.mjs",
     "installer": "node build/installer.mjs",
-    "format": "prettier --write \"app/js/*.js\" \"app/css/app.css\" \"build/*.mjs\" main.cjs preload.cjs"
+    "format": "prettier --write \"app/js/*.js\" \"app/css/app.css\" \"build/*.mjs\" main.cjs preload.cjs plugins.cjs"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",
